@@ -35,6 +35,12 @@ Watching from outside your network: enable it in the web interface (Settings, Ge
 &#xD;
 **Keywords:** SkyView, YunKan, NVR, VMS, CCTV, surveillance, security camera, RTSP, ONVIF, IP camera, CUDA, NVIDIA, GPU, NVDEC, RTX 3060, RTX 4060, RTX 4070, A2000, Tesla P4, Tesla T4, Quadro, motion detection, person detection, vehicle detection, face recognition, license plate recognition, ALPR, LPR, fall detection, pose detection, two-way audio, talkback, 24/7 recording, continuous recording, timeline playback, WebRTC, HLS, Home Assistant, MQTT, smart home, AI NVR, AI camera, AI scene understanding, natural language event summary, smart event description, on-device AI, edge AI, offline AI, no API key, no cloud, privacy, self-hosted, Frigate alternative, Shinobi alternative, ZoneMinder alternative, Scrypted alternative, Agent DVR alternative, iSpy alternative, MotionEye alternative, BlueIris alternative, Reolink, Hikvision, Dahua, Amcrest, Annke, Uniview, EZVIZ, Foscam, Lorex, Tapo, Wyze, Xiaomi, Eufy, Imou, Aqara, HomeKit, Apple Home, HomeKit Secure Video, HKSV, Siri, GB28181, GB/T 28181, birdseye, virtual tripwire, line crossing, entry exit detection, video wall, PTZ, pan tilt zoom, package detection, parcel detection, baby cry detection, people library, NVR playback, multi-channel playback, go2rtc, 云瞰, 摄像头, 监控, 显卡推理, AI 监控, 本地 AI, 自然语言.</Overview>
   <Changes>
+**0.9.61 (2026-11-26)**
+
+- 跌倒检测漏报更少:人倒在地上后画面里常认不出那是一个人,现在会在原来的位置接着找,能多发现不少跌倒;代价是躺在床上或沙发上也可能提醒,卧室嫌吵可在「设置 → 检测 → 跌倒检测」关掉「人倒地后继续追踪」(默认开启)
+- 检测区外的人不再被报出来:以前区外的人被栏杆、宠物挡住一部分时偶尔还会触发事件,现在区外目标一律不报
+- Android App 回放本机录像不再一直转圈(不经 HTTPS、通过端口转发访问时),需要升级 Android App 到 0.9.61
+
 **0.9.60 (2026-11-18)**
 
 - 115 云盘快满时会自动删除最旧的录像:以前 115 只进不出,满了以后新录像传不上去;现在剩余空间不够时从最旧的录像开始删,和本机硬盘的循环覆盖一样。115 主要被你自己的其它文件占满时不删、只提醒,设为「保留」的事件录像不删
