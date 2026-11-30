@@ -34,6 +34,12 @@ Watching from outside your network: enable it in the web interface (Settings, Ge
 &#xD;
 **Keywords:** SkyView, YunKan, NVR, VMS, CCTV, surveillance, security camera, RTSP, ONVIF, IP camera, OpenVINO, VAAPI, Intel iGPU, N100, N300, N305, N5105, J4125, J5040, UHD 6xx, Iris Xe, Arc, hardware decode, motion detection, person detection, vehicle detection, face recognition, license plate recognition, ALPR, LPR, fall detection, pose detection, two-way audio, talkback, 24/7 recording, continuous recording, timeline playback, WebRTC, HLS, Home Assistant, MQTT, smart home, AI NVR, AI camera, AI scene understanding, natural language event summary, smart event description, on-device AI, edge AI, offline AI, no API key, no cloud, privacy, self-hosted, Frigate alternative, Shinobi alternative, ZoneMinder alternative, Scrypted alternative, Agent DVR alternative, iSpy alternative, MotionEye alternative, BlueIris alternative, Reolink, Hikvision, Dahua, Amcrest, Annke, Uniview, EZVIZ, Foscam, Lorex, Tapo, Wyze, Xiaomi, Eufy, Imou, Aqara, HomeKit, Apple Home, HomeKit Secure Video, HKSV, Siri, GB28181, GB/T 28181, birdseye, virtual tripwire, line crossing, entry exit detection, video wall, PTZ, pan tilt zoom, package detection, parcel detection, baby cry detection, people library, NVR playback, multi-channel playback, go2rtc, 云瞰, 摄像头, 监控, 核显推理, AI 监控, 本地 AI, 自然语言.</Overview>
   <Changes>
+**0.9.62 (2026-11-30)**
+
+- 插着 Hailo 加速卡时,AI 识别不再隔几分钟停一次、看起来像授权掉回免费版;授权本身一直有效,升级后自动恢复,不用重新激活
+- Intel 核显更容易用上硬件解码:开了显卡虚拟化(SR-IOV)的机器上会逐块尝试,用能用的那块
+- 判断硬件解码值不值得用的方法更贴近实际,部分以前没用上的 Intel 核显和 NVIDIA 显卡现在会用上,CPU 占用更低;启动时卡住的显卡会在后台重试,恢复后自动换回硬件解码
+
 **0.9.61 (2026-11-26)**
 
 - 跌倒检测漏报更少:人倒在地上后画面里常认不出那是一个人,现在会在原来的位置接着找,能多发现不少跌倒;代价是躺在床上或沙发上也可能提醒,卧室嫌吵可在「设置 → 检测 → 跌倒检测」关掉「人倒地后继续追踪」(默认开启)
