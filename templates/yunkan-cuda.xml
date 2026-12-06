@@ -35,6 +35,14 @@ Watching from outside your network: enable it in the web interface (Settings, Ge
 &#xD;
 **Keywords:** SkyView, YunKan, NVR, VMS, CCTV, surveillance, security camera, RTSP, ONVIF, IP camera, CUDA, NVIDIA, GPU, NVDEC, RTX 3060, RTX 4060, RTX 4070, A2000, Tesla P4, Tesla T4, Quadro, motion detection, person detection, vehicle detection, face recognition, license plate recognition, ALPR, LPR, fall detection, pose detection, two-way audio, talkback, 24/7 recording, continuous recording, timeline playback, WebRTC, HLS, Home Assistant, MQTT, smart home, AI NVR, AI camera, AI scene understanding, natural language event summary, smart event description, on-device AI, edge AI, offline AI, no API key, no cloud, privacy, self-hosted, Frigate alternative, Shinobi alternative, ZoneMinder alternative, Scrypted alternative, Agent DVR alternative, iSpy alternative, MotionEye alternative, BlueIris alternative, Reolink, Hikvision, Dahua, Amcrest, Annke, Uniview, EZVIZ, Foscam, Lorex, Tapo, Wyze, Xiaomi, Eufy, Imou, Aqara, HomeKit, Apple Home, HomeKit Secure Video, HKSV, Siri, GB28181, GB/T 28181, birdseye, virtual tripwire, line crossing, entry exit detection, video wall, PTZ, pan tilt zoom, package detection, parcel detection, baby cry detection, people library, NVR playback, multi-channel playback, go2rtc, 云瞰, 摄像头, 监控, 显卡推理, AI 监控, 本地 AI, 自然语言.</Overview>
   <Changes>
+**0.9.63 (2026-12-07)**
+
+- 实时画面不再停在最后一帧:相机或网络短暂断开后,画面停住十几秒会自动重新连接,不用切走再切回;手机上需要把 Android App 升级到 0.9.63
+- 按品牌添加相机时,拼出来的码流地址可以直接编辑,部分型号不适用这个格式时改成能用的地址即可
+- ONVIF 添加的相机可以用自己的码流地址(相机上报的地址不对、添加后没画面时),云台控制照样走 ONVIF
+- 手动填码流地址添加相机时可以顺带填 ONVIF 的 IP、端口和账号来用云台;编辑相机时码流地址和 ONVIF 都能改,子码流可以清空
+- 注意:填了 ONVIF 但连不上时,添加或保存会提示 ONVIF 连接失败(以前照样保存只是云台用不了),不需要 ONVIF 时留空即可
+
 **0.9.62 (2026-11-30)**
 
 - 插着 Hailo 加速卡时,AI 识别不再隔几分钟停一次、看起来像授权掉回免费版;授权本身一直有效,升级后自动恢复,不用重新激活
