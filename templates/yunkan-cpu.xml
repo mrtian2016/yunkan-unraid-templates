@@ -33,6 +33,13 @@ Watching from outside your network: enable it in the web interface (Settings, Ge
 &#xD;
 **Keywords:** SkyView, YunKan, NVR, VMS, CCTV, surveillance, security camera, video doorbell, RTSP, ONVIF, IP camera, motion detection, person detection, vehicle detection, face recognition, license plate recognition, ALPR, LPR, fall detection, pose detection, two-way audio, talkback, 24/7 recording, continuous recording, timeline playback, WebRTC, HLS, Home Assistant, MQTT, smart home, AI NVR, AI camera, AI scene understanding, natural language event summary, smart event description, on-device AI, edge AI, offline AI, no API key, no cloud, privacy, self-hosted, Frigate alternative, Shinobi alternative, ZoneMinder alternative, Scrypted alternative, Agent DVR alternative, iSpy alternative, MotionEye alternative, BlueIris alternative, Reolink, Hikvision, Dahua, Amcrest, Annke, Uniview, EZVIZ, Foscam, Lorex, Tapo, Wyze, Xiaomi, Eufy, Imou, Aqara, HomeKit, Apple Home, HomeKit Secure Video, HKSV, Siri, GB28181, GB/T 28181, birdseye, virtual tripwire, line crossing, entry exit detection, video wall, PTZ, pan tilt zoom, package detection, parcel detection, baby cry detection, people library, NVR playback, multi-channel playback, go2rtc, 云瞰, 摄像头, 监控, AI 监控, 本地 AI, 自然语言.</Overview>
   <Changes>
+**0.9.65 (2026-12-17)**
+
+- 事件中心的语义搜索能用了:下载 AI 摘要模型后不再一直提示「语义搜索模型尚未下载」,下载完成即可用自然语言搜索事件,不用重启
+- Home Assistant「事件快照实体」选「链接」方式时,安静的相机不再变成坏图:链接有效期跟「直播地址令牌有效期」一致(默认 24 小时),快到期自动续上,云瞰或 HA 重启后马上显示最近一张快照
+- 注意:「链接」方式下即使没有新事件,图片实体的「最后更新」时间也会在续期时变化(默认约每 18 小时一次),有自动化按这个实体变化触发的请留意
+- 回放页看实时画面时能双指缩放、拖动和双击放大(竖屏和全屏),需要把 Android App 升级到 0.9.65
+
 **0.9.63 (2026-12-07)**
 
 - 实时画面不再停在最后一帧:相机或网络短暂断开后,画面停住十几秒会自动重新连接,不用切走再切回;手机上需要把 Android App 升级到 0.9.63
