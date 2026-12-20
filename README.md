@@ -59,7 +59,7 @@ The XML fields are a 1:1 translation of `compose.unraid.yml`, so the license fin
 2. Pick the variant that matches your hardware → click **Install**
 3. CA renders the install form from this repo's XML — the defaults are sane:
    - `Data directory` defaults to `/mnt/user/appdata/yunkan/data` (point this at a cache pool if you record a lot)
-   - `Time zone` defaults to `Etc/UTC` — change it to your local zone if you care about log timestamps and quiet-hours cron
+   - Time zone: nothing to set — Unraid passes the host's time zone to the container automatically. It determines the times shown for recordings and events. To override it, add a `TZ` variable (e.g. `America/Denver`). If you installed from an older template, your container still has a `Time zone (TZ)` field set to `Etc/UTC`: remove it or set it to your local zone, then click **Apply**
    - **OpenVINO variant**: install the "Intel GPU TOP" plugin first; **CUDA variant**: install the "NVIDIA Driver" plugin first, then reboot
 4. Click **Apply** → Unraid pulls the image and starts the container
 5. Click **WebUI** on the container card → open `http://<Unraid-IP>:23406/` in a browser → first-run Setup wizard → pick SQLite → create an admin → add cameras
