@@ -34,6 +34,26 @@ Watching from outside your network: enable it in the web interface (Settings, Ge
 &#xD;
 **Keywords:** SkyView, YunKan, NVR, VMS, CCTV, surveillance, security camera, RTSP, ONVIF, IP camera, OpenVINO, VAAPI, Intel iGPU, N100, N300, N305, N5105, J4125, J5040, UHD 6xx, Iris Xe, Arc, hardware decode, motion detection, person detection, vehicle detection, face recognition, license plate recognition, ALPR, LPR, fall detection, pose detection, two-way audio, talkback, 24/7 recording, continuous recording, timeline playback, WebRTC, HLS, Home Assistant, MQTT, smart home, AI NVR, AI camera, AI scene understanding, natural language event summary, smart event description, on-device AI, edge AI, offline AI, no API key, no cloud, privacy, self-hosted, Frigate alternative, Shinobi alternative, ZoneMinder alternative, Scrypted alternative, Agent DVR alternative, iSpy alternative, MotionEye alternative, BlueIris alternative, Reolink, Hikvision, Dahua, Amcrest, Annke, Uniview, EZVIZ, Foscam, Lorex, Tapo, Wyze, Xiaomi, Eufy, Imou, Aqara, HomeKit, Apple Home, HomeKit Secure Video, HKSV, Siri, GB28181, GB/T 28181, birdseye, virtual tripwire, line crossing, entry exit detection, video wall, PTZ, pan tilt zoom, package detection, parcel detection, baby cry detection, people library, NVR playback, multi-channel playback, go2rtc, 云瞰, 摄像头, 监控, 核显推理, AI 监控, 本地 AI, 自然语言.</Overview>
   <Changes>
+**1.0.1 (2026-12-24)**
+
+⚠️ **从 0.9.x 升级的，请务必先备份**：1.0 是一次大版本更新，整个服务端都换新了。请先停止云瞰，再复制一份数据目录（里面有配置和数据库），重要录像也另存一份。使用 MySQL / MariaDB 的，还要单独导出数据库。升级后不能直接换回旧版，需要退回时只能用升级前的备份恢复。1.0.0 的新功能见官网更新日志。
+
+**新增**
+
+- **命令行数据工具**：需要排查问题时，可以在命令行里查看或修正云瞰的数据。默认只能看，修改前会先显示影响几条、自动备份，确认后才保存。
+
+**改进**
+
+- **每日回顾默认提前到 22:30**：原来默认 23:50 生成，现在睡前就能看到。自己改过时间的不受影响。
+
+**修复**
+
+- **升级后国标摄像头没有画面**：从 0.9.x 升级上来的国标（GB28181）摄像头现在能正常取流，已经升级到 1.0.0 的不需要重新添加。
+- **国标摄像头断流后不恢复**：多路国标摄像头用 UDP 传输时更不容易丢画面；画面中断后会自动重新连接，并改用更稳定的 TCP。
+- **光照变化、天气变化事件显示成代号**：事件列表里现在显示正常的名称和图标。
+- **使用其它网盘时，存储页仍写着 115**：现在按实际情况显示为云存储。
+- **用监控工具或脚本访问首页时提示找不到页面**：现在能正常打开。
+
 **1.0.0 (2026-12-24)**
 
 ⚠️ **升级前请务必备份**：这是一次大版本更新，整个服务端都换新了，改动很多。请先停止云瞰，再复制一份数据目录（里面有配置和数据库），重要录像也另存一份。使用 MySQL / MariaDB 的，还要单独导出数据库。升级后不能直接换回旧版，需要退回时只能用升级前的备份恢复。
