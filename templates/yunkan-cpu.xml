@@ -3,6 +3,7 @@
   <Name>SkyView</Name>
   <Repository>martin888/yunkan-cpu:latest</Repository>
   <Registry>https://hub.docker.com/r/martin888/yunkan-cpu</Registry>
+  <DefaultTagDescription>CPU — no GPU required. Also supports Hailo with device passthrough.</DefaultTagDescription>
   <Network>host</Network>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
@@ -11,9 +12,17 @@
   <ReadMe>https://github.com/mrtian2016/yunkan-unraid-templates/blob/main/README.md</ReadMe>
   <Overview>SkyView (YunKan) is a self-hosted network video recorder (NVR) for IP cameras. Watch a live video wall, record to your Unraid shares and review an incident across multiple cameras on one timeline. Use the WebUI or watch live and recorded video on Android and iOS. The web interface is available in English, Simplified Chinese, Traditional Chinese, Japanese and French.
 
-CPU edition
+Choose one server when you install SkyView
 
-Choose this template if you want to run SkyView without a GPU. The CPU handles detection and local AI summaries. You can offload supported detection tasks to a Hailo accelerator if you install the matching host driver and pass the device through to the container. For Intel graphics choose SkyView-OpenVINO. For NVIDIA graphics choose SkyView-CUDA or SkyView-TRT.
+Default (CPU) runs without a GPU. The CPU handles detection and local AI summaries.
+
+OpenVINO uses compatible Intel graphics for detection and VA-API video decoding. The template passes /dev/dri to the container. If the device is missing, check the Intel driver and the Intel GPU TOP plugin before starting SkyView. Local AI summaries run on the CPU.
+
+NVIDIA supports CUDA and TensorRT for detection, NVDEC video decoding and GPU acceleration for local AI summaries on compatible cards. Detection uses one GPU at a time. Install the NVIDIA Driver plugin and verify the GPU with nvidia-smi on Unraid. This option includes the NVIDIA runtime settings.
+
+With the CPU or OpenVINO option you can offload supported detection tasks to a Hailo accelerator. Install the matching host driver and pass the device through to the container.
+
+Already running SkyView, SkyView-OpenVINO, SkyView-CUDA or SkyView-TRT? Update your existing container in place. Keep its name, repository, mounts and GPU settings. The CUDA and TRT repositories deliver the same NVIDIA image. No reinstall or license transfer is needed for this listing change.
 
 Connecting cameras
 
@@ -45,7 +54,7 @@ Use events to trigger notifications, webhooks or MQTT messages. Connect SkyView 
 
 Setup and access
 
-Run one server template per host. The templates share ports and default paths. Select a share for recordings, open the WebUI on port 23406, choose SQLite or an external MySQL or MariaDB database and create an administrator account. Host networking uses the application ports directly. In-app updates use the Docker socket, which grants control over Docker on this host.
+Run only one SkyView server per host. All three options share ports and default paths. Select a share for recordings, open the WebUI on port 23406, choose SQLite or an external MySQL or MariaDB database and create an administrator account. Host networking uses the application ports directly. In-app updates use the Docker socket, which grants control over Docker on this host.
 
 Set up two-step verification, manage signed-in devices or use passkeys on an HTTPS domain. Remote access options include automatic HTTPS certificate renewal and dynamic DNS for your domain. Pro administrators can give each user access to selected cameras.
 
@@ -667,13 +676,13 @@ TRT
 - Detection / ignore zones can now apply per object type (e.g. an ignore zone that only ignores vehicles still captures passing people).
 </Changes>
   <Category>HomeAutomation: MediaApp:Video Security: AI:</Category>
-  <ExtraSearchTerms>YunKan 云瞰 NVR CCTV VMS RTSP ONVIF GB28181 WebRTC MQTT HomeKit MiHome surveillance Frigate CPU Hailo</ExtraSearchTerms>
+  <ExtraSearchTerms>YunKan 云瞰 NVR CCTV VMS RTSP ONVIF GB28181 WebRTC MQTT HomeKit MiHome surveillance Frigate CPU Hailo Intel OpenVINO NVIDIA CUDA TensorRT NVDEC SkyView-OpenVINO SkyView-CUDA SkyView-TRT</ExtraSearchTerms>
   <WebUI>http://[IP]:[PORT:23406]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/templates/yunkan-cpu.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/icon.png</Icon>
-  <Screenshot>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/live-view.png</Screenshot>
-  <Screenshot>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/event-center.png</Screenshot>
-  <Requires>SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
+  <Screenshot>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/live-view.jpg</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/event-center.jpg</Screenshot>
+  <Requires>Install one server only. For Intel, check /dev/dri. For NVIDIA, install NVIDIA Driver. SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
   <Config Name="Container name for updates" Target="SKYVIEW_SELF_CONTAINER_NAME" Default="SkyView" Mode="" Description="Keep this value identical to the container name above so SkyView can identify its own container during updates." Type="Variable" Display="advanced" Required="true" Mask="false"/>
   <Config Name="Data directory (DB / config / logs)" Target="/app/data" Default="/mnt/user/appdata/yunkan/data" Mode="rw" Description="SkyView stores its database, settings, credentials and logs here. A cache pool or SSD is recommended. Back up this directory before upgrading. Check the separate Recordings directory mapping for video storage." Type="Path" Display="always" Required="true" Mask="false"/>
   <Config Name="Recordings directory" Target="/app/data/recordings" Default="/mnt/user/appdata/yunkan/data/recordings" Mode="rw" Description="Default location for recordings, snapshots and exports. Choose a share with room for video. Before changing this host path on an existing installation, stop SkyView and copy the contents of the old directory to the new one. Otherwise the old files will still take up space but will be unavailable for playback and cleanup. To keep the old location accessible, leave this mapping in place and add another writable mount (e.g. /recordings2). Select it in Storage for new recordings." Type="Path" Display="always" Required="true" Mask="false"/>
@@ -684,4 +693,44 @@ TRT
   <Config Name="RTSP" Target="23880" Default="23880" Mode="tcp" Description="RTSP for players and integrations on the local network. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
   <Config Name="Internal streaming service" Target="24214" Default="24214" Mode="tcp" Description="Internal streaming service. Keep this port private. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
   <Config Name="WebRTC ICE media" Target="23515" Default="23515" Mode="udp" Description="WebRTC media for low-latency live video. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+  <Branch>
+    <Tag>openvino</Tag>
+    <TagDescription>Intel graphics — OpenVINO detection and VA-API decoding. Requires /dev/dri.</TagDescription>
+    <Name>SkyView-OpenVINO</Name>
+    <Repository>martin888/yunkan-openvino:latest</Repository>
+    <Registry>https://hub.docker.com/r/martin888/yunkan-openvino</Registry>
+    <Requires>Check that your Intel GPU is available at /dev/dri before starting the container. If the device is missing, install the Intel GPU TOP plugin and reboot. SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
+    <Config Name="Container name for updates" Target="SKYVIEW_SELF_CONTAINER_NAME" Default="SkyView-OpenVINO" Mode="" Description="Keep this value identical to the container name above so SkyView can identify its own container during updates." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="Intel iGPU /dev/dri" Target="" Default="/dev/dri" Mode="" Description="Pass the Intel GPU through for OpenVINO and VA-API. If /dev/dri is unavailable, remove this device entry before starting or choose the Default (CPU) option." Type="Device" Display="always" Required="true" Mask="false"/>
+    <Config Name="Data directory (DB / config / logs)" Target="/app/data" Default="/mnt/user/appdata/yunkan/data" Mode="rw" Description="SkyView stores its database, settings, credentials and logs here. A cache pool or SSD is recommended. Back up this directory before upgrading. Check the separate Recordings directory mapping for video storage." Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="Recordings directory" Target="/app/data/recordings" Default="/mnt/user/appdata/yunkan/data/recordings" Mode="rw" Description="Default location for recordings, snapshots and exports. Choose a share with room for video. Before changing this host path on an existing installation, stop SkyView and copy the contents of the old directory to the new one. Otherwise the old files will still take up space but will be unavailable for playback and cleanup. To keep the old location accessible, leave this mapping in place and add another writable mount (e.g. /recordings2). Select it in Storage for new recordings." Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="machine-id (license hardware fingerprint)" Target="/etc/machine-id" Default="/etc/machine-id" Mode="ro" Description="Keep the host machine ID mounted read-only so the license can recognize this server after container updates." Type="Path" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="product_uuid (license hardware fingerprint)" Target="/sys/class/dmi/id/product_uuid" Default="/sys/class/dmi/id/product_uuid" Mode="ro" Description="Second hardware-fingerprint signal (motherboard DMI UUID). Keep read-only." Type="Path" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="Docker socket for updates" Target="/var/run/docker.sock" Default="/var/run/docker.sock" Mode="rw" Description="SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files." Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="WebUI / API (HTTP)" Target="23406" Default="23406" Mode="tcp" Description="WebUI, app API and video streaming. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+    <Config Name="RTSP" Target="23880" Default="23880" Mode="tcp" Description="RTSP for players and integrations on the local network. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+    <Config Name="Internal streaming service" Target="24214" Default="24214" Mode="tcp" Description="Internal streaming service. Keep this port private. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+    <Config Name="WebRTC ICE media" Target="23515" Default="23515" Mode="udp" Description="WebRTC media for low-latency live video. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+  </Branch>
+  <Branch>
+    <Tag>nvidia</Tag>
+    <TagDescription>NVIDIA GPU — CUDA and TensorRT in one image. Requires the NVIDIA Driver plugin.</TagDescription>
+    <Name>SkyView-CUDA</Name>
+    <Repository>martin888/yunkan-cuda:latest</Repository>
+    <Registry>https://hub.docker.com/r/martin888/yunkan-cuda</Registry>
+    <ExtraParams>--runtime=nvidia</ExtraParams>
+    <Requires>Install the NVIDIA Driver plugin and verify that nvidia-smi lists your GPU on Unraid. This choice includes both CUDA and TensorRT. SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
+    <Config Name="Container name for updates" Target="SKYVIEW_SELF_CONTAINER_NAME" Default="SkyView-CUDA" Mode="" Description="Keep this value identical to the container name above so SkyView can identify its own container during updates." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="NVIDIA_VISIBLE_DEVICES" Target="NVIDIA_VISIBLE_DEVICES" Default="all" Mode="" Description="By default the container can see all GPUs. AI detection uses one GPU at a time. To select a specific GPU, enter its UUID from nvidia-smi -L." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="NVIDIA_DRIVER_CAPABILITIES" Target="NVIDIA_DRIVER_CAPABILITIES" Default="compute,video,utility" Mode="" Description="Enables CUDA and TensorRT inference, NVDEC hardware video decoding and nvidia-smi." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="Data directory (DB / config / logs)" Target="/app/data" Default="/mnt/user/appdata/yunkan/data" Mode="rw" Description="SkyView stores its database, settings, credentials and logs here. A cache pool or SSD is recommended. Back up this directory before upgrading. Check the separate Recordings directory mapping for video storage." Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="Recordings directory" Target="/app/data/recordings" Default="/mnt/user/appdata/yunkan/data/recordings" Mode="rw" Description="Default location for recordings, snapshots and exports. Choose a share with room for video. Before changing this host path on an existing installation, stop SkyView and copy the contents of the old directory to the new one. Otherwise the old files will still take up space but will be unavailable for playback and cleanup. To keep the old location accessible, leave this mapping in place and add another writable mount (e.g. /recordings2). Select it in Storage for new recordings." Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="machine-id (license hardware fingerprint)" Target="/etc/machine-id" Default="/etc/machine-id" Mode="ro" Description="Keep the host machine ID mounted read-only so the license can recognize this server after container updates." Type="Path" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="product_uuid (license hardware fingerprint)" Target="/sys/class/dmi/id/product_uuid" Default="/sys/class/dmi/id/product_uuid" Mode="ro" Description="Second hardware-fingerprint signal (motherboard DMI UUID). Keep read-only." Type="Path" Display="advanced" Required="true" Mask="false"/>
+    <Config Name="Docker socket for updates" Target="/var/run/docker.sock" Default="/var/run/docker.sock" Mode="rw" Description="SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files." Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="WebUI / API (HTTP)" Target="23406" Default="23406" Mode="tcp" Description="WebUI, app API and video streaming. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+    <Config Name="RTSP" Target="23880" Default="23880" Mode="tcp" Description="RTSP for players and integrations on the local network. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+    <Config Name="Internal streaming service" Target="24214" Default="24214" Mode="tcp" Description="Internal streaming service. Keep this port private. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+    <Config Name="WebRTC ICE media" Target="23515" Default="23515" Mode="udp" Description="WebRTC media for low-latency live video. With host networking this entry is informational. Editing it does not remap the port." Type="Port" Display="always" Required="false" Mask="false"/>
+  </Branch>
 </Container>

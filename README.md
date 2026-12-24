@@ -4,7 +4,7 @@
 
 [Choose a template](#choose-one-server) · [Installation guide](https://yun-kan.com/en/docs/install-unraid) · [Upgrade notes](#before-you-upgrade) · [Full release history](https://github.com/mrtian2016/yunkan-unraid-templates/blob/main/CHANGELOG.md)
 
-![SkyView live wall showing a dog in the yard, a car in the driveway, a courier at the front door and a person in the living room](https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/live-view.png)
+![SkyView live wall showing a dog in the yard, a car in the driveway, a courier at the front door and a person in the living room](https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/live-view.jpg)
 
 *Live View with Pro detection enabled. The four cameras share one wall, with controls for the selected camera on the right.*
 
@@ -12,7 +12,7 @@
 
 A car is in the driveway and a courier is at the front door. Did they arrive together? Open **Event Center** and select the car event. If a recording is available, choose **Jump to playback**. Put the driveway and front door on the same timeline, scrub through both views together and export the time range you need.
 
-![Car event in SkyView showing the vehicle’s path across the driveway, the detected plate and AI tags for the scene](https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/event-center.png)
+![Car event in SkyView showing the vehicle’s path across the driveway, the detected plate and AI tags for the scene](https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/event-center.jpg)
 
 *Event Center with Pro enabled. The blue line traces the car’s path. The panel on the right shows the plate reading, detection confidence and scene tags.*
 
@@ -49,17 +49,23 @@ For local scene descriptions and natural-language search, download the optional 
 
 ## Choose one server
 
-Open **Apps** in Unraid and search for **SkyView**. Install one server template per host. All four share the same ports and default storage paths.
+In Unraid, open **Apps**, search for **SkyView** and click **Install**. Choose one of the three options in the installer. All three share ports and default storage paths. Run only one server on a host.
 
-| Your hardware | Template | Before you install |
-| --- | --- | --- |
-| CPU only | **SkyView** | No GPU required. |
-| Intel graphics | **SkyView-OpenVINO** | Check for `/dev/dri`. If missing, install Intel GPU TOP and reboot. If still unavailable, remove the device entry or choose the CPU template. |
-| NVIDIA GPU | **SkyView-CUDA** or **SkyView-TRT** | Install NVIDIA Driver and verify the GPU with `nvidia-smi`. Both templates use the same NVIDIA image since 1.0. Keep whichever you already use. |
+| Install option | Hardware | Default container | Before you install |
+| --- | --- | --- | --- |
+| **Default** | CPU | `SkyView` | No GPU required. |
+| **openvino** | Intel graphics | `SkyView-OpenVINO` | Check for `/dev/dri`. If missing, install Intel GPU TOP and reboot. If still unavailable, remove the device entry or choose the CPU option. |
+| **nvidia** | NVIDIA GPU | `SkyView-CUDA` | Install NVIDIA Driver and verify the GPU with `nvidia-smi`. This option includes CUDA and TensorRT. |
 
-The CPU and OpenVINO images can also use supported Hailo accelerators with the matching host driver and device passthrough. **SkyView-Trainer** is an optional companion for [local training](#local-training).
+The CPU and OpenVINO images also support Hailo accelerators with the matching host driver and device passthrough. The second app, **SkyView-Trainer**, is an optional companion for [local training](#local-training).
 
 ## Before you upgrade
+
+**Already installed? Keep your existing container.** Use the update action for that container on the Docker tab. The new installer replaces the separate listings for new installations. You can keep SkyView, SkyView-OpenVINO, SkyView-CUDA or SkyView-TRT, including a custom name. Since 1.0 the CUDA and TRT repositories deliver the same NVIDIA build. Keep the repository you already use.
+
+Keep your data and recording paths, read-only machine ID and product UUID mounts, GPU options and container name. For in-app updates, `SKYVIEW_SELF_CONTAINER_NAME` must match the actual container name. A catalog change on its own does not require a license transfer. Do not start a second server against the same data.
+
+For recovery, use your saved Unraid user template and your own backups. If you previously bookmarked an individual GPU template, the [last separate templates](https://github.com/mrtian2016/yunkan-unraid-templates/tree/c2c14ee15f93a94faf94ce19d32aade5fa082c32/templates) show the original defaults. They point to `:latest` and do not include your custom settings.
 
 > **Moving from 0.9.x to 1.0? Back up first.** Stop SkyView, copy the data directory, save important recordings separately and export any external MySQL or MariaDB database. Rolling back requires that backup. If your version is older than 0.9.49, upgrade to 0.9.65 first.
 

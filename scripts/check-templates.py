@@ -17,6 +17,23 @@ MODES = {
 # SkyView's subset of https://ca.unraid.net/submit/help/repository-xml
 CATEGORIES = {"AI:", "MediaApp:Video", "HomeAutomation:", "Security:", "Productivity:"}
 MARKUP = re.compile(r"\*\*|`|!?\[[^\]]*\]\(|^#{1,6}\s|</?[A-Za-z][^>\n]*>", re.M)
+# Branch tags are CA menu keys. Each GPU branch supplies its own full Repository.
+SERVER = "yunkan-cpu.xml"  # retain the original URL of the main listing
+TRAINER = "yunkan-trainer.xml"
+EDITIONS = {
+    "default": ("SkyView", "yunkan-cpu", ""),
+    "openvino": ("SkyView-OpenVINO", "yunkan-openvino", ""),
+    "nvidia": ("SkyView-CUDA", "yunkan-cuda", "--runtime=nvidia"),
+    "trainer": ("SkyView-Trainer", "yunkan-trainer", "--runtime=nvidia --shm-size 1gb"),
+}
+# The data share contains settings and license state. Keep host identity files read-only.
+MOUNTS = {
+    "/app/data": ("/mnt/user/appdata/yunkan/data", "rw"),
+    "/app/data/recordings": ("/mnt/user/appdata/yunkan/data/recordings", "rw"),
+    "/etc/machine-id": ("/etc/machine-id", "ro"),
+    "/sys/class/dmi/id/product_uuid": ("/sys/class/dmi/id/product_uuid", "ro"),
+    "/var/run/docker.sock": ("/var/run/docker.sock", "rw"),
+}
 errors = []
 
 
@@ -95,42 +112,91 @@ def sync_changes(path, expected):
         path.write_text(updated, encoding="utf-8")
 
 
+def validate_edition(base, tag, node):
+    name, repo, params = EDITIONS[tag]
+    check(node.findtext("Name") == name, f"{tag}: unexpected container name")
+    check(node.findtext("Repository") == f"martin888/{repo}:latest", f"{tag}: check image alias")
+    check(node.findtext("Registry") == f"https://hub.docker.com/r/martin888/{repo}",
+          f"{tag}: registry mismatch")
+    check(node.findtext("ExtraParams", "") == params, f"{tag}: check Docker runtime options")
+    configs = node.findall("Config")
+    for c in configs:
+        validate_config(c)
+    keys = [(c.get("Type"), c.get("Target"), c.get("Mode") if c.get("Type") == "Port" else "")
+            for c in configs]
+    check(len(keys) == len(set(keys)), f"{tag}: duplicate Config")
+    ports = {c.get("Target") for c in configs if c.get("Type") == "Port" and c.get("Mode") == "tcp"}
+    port, route = ("28900", "health") if tag == "trainer" else ("23406", "")
+    check(base.findtext("WebUI") == f"http://[IP]:[PORT:{port}]/{route}" and port in ports,
+          f"{tag}: WebUI must use the correct TCP port and path")
+    if tag == "trainer":
+        c = node.find("Config[@Target='TRAINER_TOKEN']")
+        check(c is not None and all(c.get(k) == v for k, v in
+              dict(Default="", Mask="true", Required="true", Display="always", Type="Variable").items()),
+              "trainer token must be blank, masked and required")
+        return
+
+    # CA replaces the entire Config list if a Branch supplies any entries.
+    check("Docker socket" in node.findtext("Requires", ""), f"{tag}: missing Docker socket disclosure")
+    mounts = {c.get("Target"): (c.get("Default"), c.get("Mode")) for c in configs
+              if c.get("Type") == "Path" and c.get("Required") == "true"}
+    check(mounts == MOUNTS, f"{tag}: storage, identity or Docker mount changed")
+    variables = {"SKYVIEW_SELF_CONTAINER_NAME": name}
+    if tag == "nvidia":
+        variables.update(NVIDIA_VISIBLE_DEVICES="all", NVIDIA_DRIVER_CAPABILITIES="compute,video,utility")
+    actual = {c.get("Target"): c.get("Default") for c in configs
+              if c.get("Type") == "Variable" and c.get("Required") == "true"}
+    check(actual == variables, f"{tag}: self-container name or GPU variables changed")
+    devices = [c.get("Default") for c in configs if c.get("Type") == "Device"]
+    check(devices == (["/dev/dri"] if tag == "openvino" else []), f"{tag}: wrong device mapping")
+    expected_ports = {("23406", "tcp"), ("23880", "tcp"), ("24214", "tcp"), ("23515", "udp")}
+    check(len(configs) == len(MOUNTS) + len(variables) + len(devices) + len(expected_ports),
+          f"{tag}: unexpected or missing server configuration")
+    check({(c.get("Target"), c.get("Mode")) for c in configs if c.get("Type") == "Port"}
+          == expected_ports, f"{tag}: missing or changed host port")
+
+
 def validate_app(t):
+    trainer = path.name == TRAINER
     check(t.tag == "Container" and t.get("version") == "2", "expected Container version 2")
-    for tag in ("Name", "Overview", "Repository", "Category", "WebUI", "Changes",
-                "ReadMe", "Requires", "ExtraSearchTerms"):
+    for tag in ("Name", "Overview", "Repository", "Registry", "Category", "WebUI", "Changes",
+                "ReadMe", "Requires", "ExtraSearchTerms", "TemplateURL", "Network", "Privileged"):
         check(len(t.findall(tag)) == 1 and t.findtext(tag).strip(), f"expected one {tag}")
     for tag in ("Overview", "Changes", "Requires"):
         plain(t.findtext(tag, ""), tag)
         check(all(not len(node) for node in t.findall(tag)), f"{tag} contains markup")
-    name = t.findtext("Name", "")
-    check(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name), "invalid container name")
-    check(t.findtext("Repository") == f"martin888/{path.stem}:latest", "check image alias")
+    check(t.findtext("TemplateURL") == RAW + "templates/" + path.name, "check TemplateURL")
     check(any(t.findtext(tag, "").startswith("https://") for tag in ("Support", "Project")),
           "missing Support or Project")
     categories = set(t.findtext("Category", "").split())
     check("AI:" in categories and categories <= CATEGORIES, "check categories")
     check(t.findtext("Network") == "host" and t.findtext("Privileged") == "false",
           "check host network and privileges")
-    check(not t.findtext("PostArgs") and t.findtext("ExtraParams", "") in
-          {"", "--runtime=nvidia", "--runtime=nvidia --shm-size 1gb"}, "review Docker options")
-    configs = t.findall("Config")
-    for c in configs:
-        validate_config(c)
-    ports = {c.get("Target") for c in configs if c.get("Type") == "Port" and c.get("Mode") == "tcp"}
-    ui = re.fullmatch(r"http://\[IP\]:\[PORT:(\d+)\]/(health)?", t.findtext("WebUI", ""))
-    check(ui and ui[1] in ports, "WebUI must use a matching TCP port")
-    trainer = path.stem == "yunkan-trainer"
+    check(not t.findall("PostArgs") and len(t.findall("ExtraParams")) <= 1, "review Docker options")
+    validate_edition(t, "trainer" if trainer else "default", t)
+    branches = t.findall("Branch")
     if trainer:
-        c = t.find("Config[@Target='TRAINER_TOKEN']")
-        check(c is not None and all(c.get(k) == v for k, v in
-              dict(Default="", Mask="true", Required="true", Display="always", Type="Variable").items()),
-              "trainer token must be blank, masked and required")
+        check(not branches, "the trainer must remain a standalone app")
     else:
         check(len(t.findall("Screenshot")) == 2, "expected both screenshots")
-        check("Docker socket" in t.findtext("Requires", ""), "missing Docker socket disclosure")
-        check(any(c.get("Target") == "SKYVIEW_SELF_CONTAINER_NAME" and
-                  c.get("Default") == name for c in configs), "container name mismatch")
+        check(len(t.findall("DefaultTagDescription")) == 1, "expected one CPU selection")
+        plain(t.findtext("DefaultTagDescription", ""), "CPU selection")
+        check(sorted(b.findtext("Tag", "") for b in branches) == ["nvidia", "openvino"],
+              "expected only openvino and nvidia branches in addition to the default CPU image")
+        for branch in branches:
+            tag = branch.findtext("Tag")
+            if tag not in ("openvino", "nvidia"):
+                continue
+            # A branch may only override these fields. Inherit the full Overview, Changes,
+            # WebUI and network policy without shadowing them.
+            fields = ["Tag", "TagDescription", "Name", "Repository", "Registry", "Requires"]
+            if tag == "nvidia":
+                fields.append("ExtraParams")
+            check(sorted(e.tag for e in branch if e.tag != "Config") == sorted(fields),
+                  f"{tag}: unexpected or missing branch overrides")
+            for field in ("TagDescription", "Requires"):
+                plain(branch.findtext(field, ""), f"{tag} {field}")
+            validate_edition(t, tag, branch)
     check(t.findtext("ReadMe", "").split("#")[0] == BLOB + "README.md", "check ReadMe link")
     expected = history["SkyView-Trainer" if trainer else "SkyView server"]
     check(t.findtext("Changes", "").strip() == expected,
@@ -145,12 +211,11 @@ args = parser.parse_args()
 history = release_history(args.server_version)
 templates = sorted((ROOT / "templates").glob("*.xml"))
 path = ROOT / "ca_profile.xml"
-for variant in ("cpu", "cuda", "trt", "openvino", "trainer"):
-    check((ROOT / "templates" / f"yunkan-{variant}.xml") in templates, f"missing {variant} template")
+check({p.name for p in templates} == {SERVER, TRAINER}, "expected only SkyView and SkyView-Trainer")
 for path in [path, *templates]:
     try:
         if args.sync_changes and path in templates:
-            product = "SkyView-Trainer" if path.stem == "yunkan-trainer" else "SkyView server"
+            product = "SkyView-Trainer" if path.name == TRAINER else "SkyView server"
             sync_changes(path, history[product])
         tree = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
@@ -167,4 +232,6 @@ for path in [path, *templates]:
         validate_app(tree)
 if errors:
     sys.exit("\n".join(errors))
-print(f"Local checks passed for ca_profile.xml and {len(templates)} SkyView templates.")
+print("Local checks passed for ca_profile.xml and both Unraid templates.")
+for tag, (name, repo, _) in EDITIONS.items():
+    print(f"  {tag:<9} {name:<18} martin888/{repo}:latest")

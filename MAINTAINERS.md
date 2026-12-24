@@ -1,6 +1,21 @@
 # Maintaining SkyView for Unraid
 
-The [README](README.md) is the installation and product guide. The five Docker templates live in [templates](templates/). Keep the four server variants and the optional trainer in this repository under one Community Applications (CA) submission.
+The [README](README.md) is the installation and product guide. Keep exactly two app templates under [templates](templates/). The main listing keeps its original filename, `yunkan-cpu.xml`, and the trainer remains `yunkan-trainer.xml`.
+
+## Installer and upgrade compatibility
+
+The default is the CPU image. The two [CA branches](https://ca.unraid.net/submit/help/xml-field-reference) use distinct menu tags and full repository overrides. A branch named `latest` would be skipped because it matches the default image tag. A branch replaces the entire Config list, so each GPU branch must repeat the common mounts, variables and ports.
+
+| Choice | Container and SKYVIEW_SELF_CONTAINER_NAME | Docker Hub repository | Extra configuration |
+| --- | --- | --- | --- |
+| Default | SkyView | `martin888/yunkan-cpu:latest` | No device mapping |
+| openvino | SkyView-OpenVINO | `martin888/yunkan-openvino:latest` | Intel device `/dev/dri` |
+| nvidia | SkyView-CUDA | `martin888/yunkan-cuda:latest` | NVIDIA runtime, visible devices and driver capabilities |
+| Existing TRT installs | SkyView-TRT | `martin888/yunkan-trt:latest` | Same NVIDIA runtime and options |
+
+Continue publishing versioned and latest CUDA and TRT aliases along with the NVIDIA image. Verify the amd64 manifests before release. In-app upgrades derive the new tag from the running container's repository. Preserve the Docker socket, host networking, user-selected shares and read-only identity mounts. Never migrate or rename a user's container during a listing change.
+
+The old OpenVINO, CUDA and TRT XML URLs on main retire with those listings. [Pinned copies](https://github.com/mrtian2016/yunkan-unraid-templates/tree/c2c14ee15f93a94faf94ce19d32aade5fa082c32/templates) document the old defaults. Existing users should update from their saved Docker configuration. Catalog metadata for a legacy listing, particularly TRT, may no longer match a current entry. Before rollout, check all three installer choices, an existing GPU update and a restore from Previous Apps using a test server. Check renamed containers and non-default shares.
 
 ## Update a release
 
@@ -12,11 +27,12 @@ The [README](README.md) is the installation and product guide. The five Docker t
 version=1.0.1
 python3 scripts/check-templates.py --sync-changes --server-version "$version"
 python3 scripts/check-templates.py --server-version "$version"
+python3 scripts/test-templates.py
 git diff --check
 git status --short
 ```
 
-The first command after setting the version writes the complete server history into each server template and the trainer history into its own template. It converts headings, bold text and inline code to plain text and escapes XML characters. The second invocation reads the templates and compares the entire text. For routine checks without a target version, run `python3 scripts/check-templates.py`.
+The first command after setting the version writes the complete server history into the shared server template and the trainer history into its own template. It converts headings, bold text and inline code to plain text and escapes XML characters. The second invocation reads the templates and compares the entire text. The regression tests exercise the installer choices, mounts, runtime parameters and release history on temporary copies. For routine checks without a target version, run `python3 scripts/check-templates.py`.
 
 ## Review the template diff
 
