@@ -34,6 +34,59 @@ Watching from outside your network: enable it in the web interface (Settings, Ge
 &#xD;
 **Keywords:** SkyView, YunKan, NVR, VMS, CCTV, surveillance, security camera, RTSP, ONVIF, IP camera, OpenVINO, VAAPI, Intel iGPU, N100, N300, N305, N5105, J4125, J5040, UHD 6xx, Iris Xe, Arc, hardware decode, motion detection, person detection, vehicle detection, face recognition, license plate recognition, ALPR, LPR, fall detection, pose detection, two-way audio, talkback, 24/7 recording, continuous recording, timeline playback, WebRTC, HLS, Home Assistant, MQTT, smart home, AI NVR, AI camera, AI scene understanding, natural language event summary, smart event description, on-device AI, edge AI, offline AI, no API key, no cloud, privacy, self-hosted, Frigate alternative, Shinobi alternative, ZoneMinder alternative, Scrypted alternative, Agent DVR alternative, iSpy alternative, MotionEye alternative, BlueIris alternative, Reolink, Hikvision, Dahua, Amcrest, Annke, Uniview, EZVIZ, Foscam, Lorex, Tapo, Wyze, Xiaomi, Eufy, Imou, Aqara, HomeKit, Apple Home, HomeKit Secure Video, HKSV, Siri, GB28181, GB/T 28181, birdseye, virtual tripwire, line crossing, entry exit detection, video wall, PTZ, pan tilt zoom, package detection, parcel detection, baby cry detection, people library, NVR playback, multi-channel playback, go2rtc, 云瞰, 摄像头, 监控, 核显推理, AI 监控, 本地 AI, 自然语言.</Overview>
   <Changes>
+**1.0.0 (2026-12-24)**
+
+**新增**
+
+- **画面旋转**：摄像头竖着装或倒着装时，可以把画面转正，主码流和子码流分开设置。直播、回放、快照、AI 检测和导出的录像都会跟着转，已画好的检测区域也会一起转。直接下载的原始录像文件保持原样，需要转正的请用「导出」。手机上使用需要把安卓 App 更新到 1.0.0，iOS App 暂不支持。
+- **在网页里选择录像位置**：首次设置时可以直接选择录像存到哪块硬盘或哪个文件夹，之后也能在存储设置里更换，已有录像留在原处。还可以为某台摄像头单独指定目录。
+- **更多云存储**：除了 115，录像还可以自动上传到夸克网盘、OneDrive、Dropbox、兼容 S3 的对象存储和 WebDAV（如群晖、Nextcloud、坚果云）。
+- **115 回收站自动清理**：填写 115 的 6 位安全密码后，云瞰清理旧录像时会同时清掉回收站里的对应文件，真正腾出网盘空间。
+- **每段录像时长可在网页里调**：连续录像可以设为 1 分钟到 1 小时一段。
+- **AI 摘要可以按摄像头开关**：不需要画面描述的摄像头可以单独关闭，只给重要的摄像头生成。关闭后，已有的描述会保留。
+- **动态域名（DDNS）**：家里的公网 IP 变化时，自动更新你自己域名的解析。
+- **每日回顾推送到手机**：当天出现陌生人、包裹或跌倒等值得留意的事时，生成回顾后推送到手机。不需要时可以关闭。
+- **自动化站内通知**：自动化发出的站内通知集中在一个列表里查看，并显示未读数量。
+- **管理已登录的设备**：查看账号在哪些设备上登录过，可以让某台设备下线，或一次退出全部设备。
+
+**改进**
+
+- **CPU 和内存占用大幅下降**：同一台机器、同样 5 路摄像头，都按主码流全画质分析、开启 AI 目标检测，升级前后实测：
+  - CPU 平均占用：约 2.8 个核心 → 约 1.7 个核心，降低 40%
+  - CPU 高峰占用：约 3.5 个核心 → 约 1.9 个核心，降低 46%
+  - 内存平均占用：约 3.3 GB → 约 1.7 GB，降低 48%
+  - 内存峰值：约 3.5 GB → 约 1.8 GB，降低 48%
+
+  实际占用会随摄像头数量、画质和开启的功能变化，以上为同一测试环境下的对比。
+
+- **正在录制的内容可以从头回看**：以前只能回看最近一分钟左右，现在还没写完的那一段从头到最新画面都能在时间轴上看。
+- **文件管理更好用**：可以搜索录像、一次选多段下载，并切换查看本地和各个网盘里的录像。
+- **车牌更准**：车牌读稳之后才显示和上报，车开过来的几秒里不再先报出读错的号码。
+- **到访归人更稳**：看不到脸的片段，外观要更像才会并入某个人的到访，减少把别人算成家人的情况。
+- **到访摘要失败会说明原因**：生成不了时会告诉你是余额不足、密钥不对还是服务繁忙，以及该怎么处理。
+- **Home Assistant 联动更可靠**：云瞰停止或断线时，Home Assistant 里的实体会显示为不可用，不再停在最后的状态。MQTT 也支持 TLS 加密连接了。
+- **115 上传异常时自动等待**：115 暂时拒绝写入时，会暂停上传并提醒，恢复后自动续传，不再把一段段录像标为上传失败。
+- **米家摄像头更稳定**：一台摄像头传来异常数据时，不再让所有米家摄像头一起断线。网络短暂拥堵时也不再断开重连。
+- **删除前先检查**：区域或绊线正被自动化使用时，会先列出相关规则，避免删除后规则误触发。
+
+**修复**
+
+- **按位置删除录像**：先按存储位置筛选再删除整天录像时，现在只删除该位置的录像，同一摄像头当天存放在其他位置的录像会保留。
+- **硬盘快满时多删录像**：在使用 Btrfs 文件系统的 NAS（如飞牛）上，自动清理可能一次删掉过多旧录像，现在只删到腾够空间为止。
+- **普通用户能看到无权查看的内容**：人物、宠物、到访和录像健康信息，现在只显示该用户有权查看的摄像头相关内容。
+- **用「车牌」作触发条件的自动化不触发**：现在识别到车牌后会正常触发，消息里也可以带上车牌号。
+- **删除人物后到访仍显示「已认出」**：删除或合并人物时，相关到访会一起更新。
+- **添加摄像头时关闭「掉线通知」不生效**：现在会按你的选择保存。
+
+**升级须知**
+
+- ⚠️ 升级前请备份配置、数据库和录像。需要退回旧版时，请用升级前的备份恢复。
+- ⚠️ 0.9.49 及以后的版本可以直接升级，更早的版本请先升级到 0.9.65。
+- 部分用户升级后需要在手机、网页和展示屏上重新登录一次，两步验证不用重新绑定。
+- 请同时把手机 App 更新到最新版。旧版 App 的回放里，正在录制的最近一段要等录完才会出现。
+- 升级时会读取一次 `config.toml` 里的设置，之后再改这个文件不会生效，请在设置页面修改。
+- 没有自己设置过录像分段时长的，连续录像会变成 30 分钟一段。录像写完一段才会上传网盘，希望更快上传可以把时长调短。
+
 **0.9.65 (2026-12-17)**
 
 - 事件中心的语义搜索能用了:下载 AI 摘要模型后不再一直提示「语义搜索模型尚未下载」,下载完成即可用自然语言搜索事件,不用重启
