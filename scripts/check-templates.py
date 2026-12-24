@@ -1,8 +1,10 @@
 """Local checks for SkyView's Unraid templates. Run CA Validate and Scan separately."""
+import argparse
 import re
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = "https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/"
@@ -14,7 +16,7 @@ MODES = {
 }
 # SkyView's subset of https://ca.unraid.net/submit/help/repository-xml
 CATEGORIES = {"AI:", "MediaApp:Video", "HomeAutomation:", "Security:", "Productivity:"}
-MARKUP = re.compile(r"\*\*|`|!?\[[^\]]*\]\(|^#{1,6}\s|<[^>]+>", re.M)
+MARKUP = re.compile(r"\*\*|`|!?\[[^\]]*\]\(|^#{1,6}\s|</?[A-Za-z][^>\n]*>", re.M)
 errors = []
 
 
@@ -51,6 +53,46 @@ def validate_config(c):
         check(target.isdigit() and 0 < int(target) <= 65535 and target == default,
               f"{name}: check port number for host networking")
         check("host networking" in c.get("Description", "").lower(), f"{name}: explain host mode")
+
+
+def release_history(server_version):
+    # Keep the two products separate. Include dated template-only updates as well.
+    sections = re.split(r"^## (.+)$", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), flags=re.M)
+    if sections[1::2] != ["SkyView server", "SkyView-Trainer"]:
+        sys.exit("CHANGELOG.md: expected SkyView server and SkyView-Trainer sections")
+    result = {}
+    for product, body in zip(sections[1::2], sections[2::2]):
+        versions = re.findall(r"^### (\d+\.\d+\.\d+)\b", body, re.M)
+        if not versions or len(set(versions)) != len(versions):
+            sys.exit(f"CHANGELOG.md: missing or duplicate versions for {product}")
+        if product == "SkyView server" and server_version and versions[0] != server_version:
+            sys.exit(f"CHANGELOG.md: latest server version is {versions[0]}, expected {server_version}")
+        if any(not entry.strip() for entry in re.split(r"^### .+$", body, flags=re.M)[1:]):
+            sys.exit(f"CHANGELOG.md: empty release in {product}")
+        # Only strip the presentation markup used in this repository. Keep all text.
+        body = re.sub(r"^### ", "", body.strip(), flags=re.M)
+        body = body.replace("**", "").replace("`", "")
+        if MARKUP.search(body) or re.search(r"[一-鿿]", body):
+            sys.exit(f"CHANGELOG.md: unsupported formatting or non-English text in {product}")
+        result[product] = body
+    return result
+
+
+def sync_changes(path, expected):
+    # Replace only the text inside the existing tag. Never reserialize Config entries.
+    xml = path.read_text(encoding="utf-8")
+    if xml.count("<Changes>") != 1 or xml.count("</Changes>") != 1:
+        sys.exit(f"{path.name}: expected one Changes block")
+    before, after = xml.split("<Changes>")
+    current, tail = after.split("</Changes>")
+    headings = re.compile(r"^(\d+\.\d+\.\d+|Template update)(?: \([0-9-]+\))?$", re.M)
+    missing = set(headings.findall(current)) - set(headings.findall(expected))
+    if missing:
+        sys.exit(f"{path.name}: refusing to drop existing releases: {sorted(missing)}")
+    updated = before + "<Changes>\n" + escape(expected) + "\n</Changes>" + tail
+    ET.fromstring(updated)
+    if updated != xml:
+        path.write_text(updated, encoding="utf-8")
 
 
 def validate_app(t):
@@ -90,21 +132,26 @@ def validate_app(t):
         check(any(c.get("Target") == "SKYVIEW_SELF_CONTAINER_NAME" and
                   c.get("Default") == name for c in configs), "container name mismatch")
     check(t.findtext("ReadMe", "").split("#")[0] == BLOB + "README.md", "check ReadMe link")
-    changes = t.findtext("Changes", "")
-    check(BLOB + "CHANGELOG.md" in changes, "missing history link")
-    section = history.split("## SkyView-Trainer\n")
-    expected = re.findall(r"^### (\d+\.\d+\.\d+)\b", section[-1 if trainer else 0], re.M)[:3]
-    check(expected and re.findall(r"^(\d+\.\d+\.\d+)\b", changes, re.M) == expected,
-          "recent versions differ from CHANGELOG.md")
+    expected = history["SkyView-Trainer" if trainer else "SkyView server"]
+    check(t.findtext("Changes", "").strip() == expected,
+          "incomplete or outdated Changes. Check CHANGELOG.md and run --sync-changes")
 
 
-history = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--sync-changes", action="store_true",
+                    help="write the complete English CHANGELOG.md sections into the templates")
+parser.add_argument("--server-version", help="check the latest server entry against the release version")
+args = parser.parse_args()
+history = release_history(args.server_version)
 templates = sorted((ROOT / "templates").glob("*.xml"))
 path = ROOT / "ca_profile.xml"
 for variant in ("cpu", "cuda", "trt", "openvino", "trainer"):
     check((ROOT / "templates" / f"yunkan-{variant}.xml") in templates, f"missing {variant} template")
 for path in [path, *templates]:
     try:
+        if args.sync_changes and path in templates:
+            product = "SkyView-Trainer" if path.stem == "yunkan-trainer" else "SkyView server"
+            sync_changes(path, history[product])
         tree = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         check(False, str(exc))

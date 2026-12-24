@@ -9,20 +9,31 @@
   <Support>https://github.com/mrtian2016/yunkan-unraid-templates/issues</Support>
   <Project>https://yun-kan.com</Project>
   <ReadMe>https://github.com/mrtian2016/yunkan-unraid-templates/blob/main/README.md#local-training</ReadMe>
-  <Overview>SkyView-Trainer fine-tunes the SkyView object detector on images from your cameras using an NVIDIA GPU on your local network. Install it only for local training. The main SkyView server handles recording and detection on its own.
+  <Overview>SkyView-Trainer is an optional companion to SkyView Pro. It fine-tunes the object detector on labeled images from your cameras using an NVIDIA GPU on your local network. The main SkyView server handles recording, everyday detection, annotation and model selection. Install this container only if you want to train locally.
 
-In the main SkyView WebUI, open Settings → Training. Enter the trainer's LAN address, for example http://192.168.1.10:28900, generate an access token and save it. Paste the same token into the Trainer token field here.
+Hardware and server requirements
 
-Start training and activate the resulting model in SkyView. The trainer handles one job at a time. Its WebUI link opens a health check. Datasets and models travel over HTTP without a shared folder. Keep the trainer port private to your LAN.</Overview>
+Use an NVIDIA GPU on the trainer host. Install the Unraid NVIDIA Driver plugin and verify that nvidia-smi lists the GPU. The template includes the NVIDIA runtime and GPU environment settings. The SkyView server can run on this host or another machine on your LAN, including a server that uses the CPU edition. You need an administrator account on a SkyView Pro server with training enabled.
+
+Connecting the trainer
+
+In the main SkyView WebUI, open Settings → Training. Enter the trainer's LAN address, for example http://192.168.1.10:28900, generate an access token and save the settings. Paste the same value into Trainer token in this template. Start the trainer, then check the connection in SkyView.
+
+Host networking exposes the trainer API directly on TCP port 28900 by default. To use another port, change TRAINER_PORT and update the address in SkyView and the Unraid WebUI link. The trainer uses HTTP. Keep it on a trusted private network. The WebUI link opens the /health status page, which reports GPU availability and whether the trainer is busy.
+
+Training and using a model
+
+In SkyView, review the proposed labels, correct the boxes and start a local training job. SkyView transfers the dataset over HTTP, checks job progress and downloads the trained model and supporting files. No shared folder is required. The optional /work mount provides storage for training jobs. The dataset upload limit defaults to 4096 MB.
+
+The trainer runs one job at a time. If training and detection share a GPU, you can pause AI detection during training to free GPU memory while recording continues. When the job finishes, review the result in SkyView and choose whether to activate it. You can continue training from a compatible earlier result or roll back to the previous model. Activating a model or rolling back briefly interrupts detection.</Overview>
   <Changes>
 0.9.28
-Fixed continued training from a previous job and an image pull issue. Update the trainer together with the main server.
+- Fixed "continue training" — training jobs run by this container now hand back everything needed to reuse their results as the base for further training; previously picking any earlier result failed with an error. Update this container together with the main SkyView container (0.9.28).
+- Fixed image pull failing for this template — the image is now published under the :cuda tag this template references (previously only :latest was available).
 
 0.9.25 (2026-07-09)
-First release of local NVIDIA GPU training for SkyView.
-
-Full release notes
-https://github.com/mrtian2016/yunkan-unraid-templates/blob/main/CHANGELOG.md#skyview-trainer
+- Initial release — SkyView-Trainer is an optional NVIDIA-GPU sidecar for the main SkyView container. It fine-tunes SkyView's on-device object-detection model on your own cameras' footage, entirely on your LAN: in the SkyView admin you confirm or correct the detector's pre-labels (active learning), then start a training job that this container runs on your GPU and hands back an improved model. Training is serial and fully releases GPU memory and RAM when idle, so it can share a GPU with other workloads between jobs.
+- Requirements — an NVIDIA GPU plus the Unraid "NVIDIA Driver" plugin, and the main SkyView container (any variant) on your LAN. In the main container's Settings / Training page, enter this trainer's URL and the same token you set here. No shared volume needed; datasets and models transfer over HTTP. No NVIDIA GPU? You can fine-tune on on-demand cloud compute from the SkyView admin instead.
 </Changes>
   <Category>HomeAutomation: Productivity: AI:</Category>
   <ExtraSearchTerms>YunKan 云瞰 NVIDIA CUDA AI training annotation fine-tuning</ExtraSearchTerms>

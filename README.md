@@ -78,7 +78,9 @@ Not required for initial approval; GitHub Issues is fine in the meantime.
 
 After approval, CA picks up Docker template changes when it next reads the repository. Follow the [official builder guide](https://ca.unraid.net/submit/help/builders) for submission and review.
 
-- Put complete English release notes in [CHANGELOG.md](CHANGELOG.md). Keep the three latest server summaries in each server template. Update the trainer only for trainer releases. Keep upgrade warnings and hardware-specific caveats.
+- Keep each Overview detailed and in English. Verify every feature against the released Docker build, its license checks and the WebUI. Describe the hardware and account requirements for each edition. Keep screenshots and search terms in their own fields.
+- Add complete English notes to [CHANGELOG.md](CHANGELOG.md) under SkyView server or SkyView-Trainer. Start each release with a level-three heading such as `### 1.0.1 (2026-12-24)`. Keep all previous entries, upgrade warnings and hardware labels. Update the trainer only when the trainer changes.
+- Run `python3 scripts/check-templates.py --sync-changes` to copy the complete server history into all four server templates and the complete trainer history into its own template. The script converts headings, bold text and inline code to plain text and escapes XML characters. The default check compares every entry, including its full text. Pass `--server-version 1.0.1` with the version being released to check the newest server entry.
 - Use plain text for descriptions and separate Screenshot tags for images. Place initial values in Default and leave Config elements empty. Keep the trainer token masked and blank.
 - Keep the image aliases on `:latest`. Review port, mount and hardware changes against the server's Unraid Compose file. The templates use host networking and need no separate updater container.
 - Check the icon, screenshots, support links, WebUI ports and container names before publishing. Run the local checks again, then use the portal's Validate and Scan on the public revision.
