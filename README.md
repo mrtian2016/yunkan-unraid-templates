@@ -38,7 +38,7 @@ A car is in the driveway and a courier is at the front door. Did they arrive tog
 
 ### Where your data goes
 
-Recordings can stay on your Unraid shares. With Pro, you can also upload completed segments to OneDrive, Dropbox, S3-compatible storage, WebDAV, Quark or 115. Shorter segments start uploading sooner.
+Recordings can stay on your Unraid shares. With Pro, you can also upload completed segments to Google Drive, OneDrive, Dropbox, S3-compatible storage, WebDAV, Quark or 115. Shorter segments start uploading sooner.
 
 For local scene descriptions and natural-language search, download the optional models in Settings. You can enable descriptions per camera. If you select cloud AI, SkyView sends event images to your chosen provider for analysis.
 
@@ -75,7 +75,7 @@ For recovery, use your saved Unraid user template and your own backups. If you p
 2. **Choose storage.** Settings and the local database default to `/mnt/user/appdata/yunkan/data`. Recordings default to `/mnt/user/appdata/yunkan/data/recordings`. Choose a share with enough room for video.
 3. **Check the container name.** If you rename it, set `SKYVIEW_SELF_CONTAINER_NAME` to match. The server uses the host time zone. Remove a legacy `TZ=Etc/UTC` override if you want local time.
 4. **Click Apply, then WebUI.** Use the built-in SQLite database or connect an external MySQL or MariaDB server. Create the administrator account.
-5. **Add a camera.** Discover ONVIF cameras on your LAN or enter an RTSP stream address. You can also import GB/T 28181 channels or sign in to Xiaomi Home to add supported cameras. Xiaomi requires internet access to verify connections and reconnections.
+5. **Add a camera.** Discover ONVIF cameras on your LAN or enter an RTSP stream address. You can also sign in to Xiaomi Home to add supported cameras or, with Pro, import GB/T 28181 channels. Xiaomi requires internet access to verify connections and reconnections.
 
 **Moving recordings?** To replace an existing mount, stop SkyView and copy its contents to the new host path first. To leave old footage accessible in place, keep the old mapping, add another writable mount such as `/recordings2` and select it in Storage for new recordings.
 

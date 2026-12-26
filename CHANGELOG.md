@@ -4,6 +4,35 @@ These notes cover the server templates and the [optional trainer](#skyview-train
 
 ## SkyView server
 
+### 1.0.2 (2026-12-25)
+
+⚠️ **Upgrading from 0.9.x? Back up first.** Stop SkyView, copy the data directory (settings and database) and save important recordings separately. If you use MySQL or MariaDB, export that database too. To go back to 0.9.x, you must restore the pre-upgrade backup. If you run a version older than 0.9.49, update to 0.9.65 first.
+
+**New**
+
+- Upload recordings to Google Drive (Pro). Open the address shown in the WebUI on any device and enter the code to sign in.
+- SkyView now reminds you to turn on detection when a camera is set to record on motion but detection is off.
+
+**Improved**
+
+- Lingering and empty-zone notifications include a picture from that moment. For channels that send text only by default, such as WeCom, turn on “Attach event snapshot” in the rule.
+- Lingering rules time each subject separately. A rule that covers only pets no longer fires when a person stays in the zone.
+- Package detection rests while the scene is unchanged. A package that appears without causing any motion may be reported about 10 minutes later.
+- Notifications, automations and Home Assistant states update about 1.5 seconds sooner on average.
+- When a Pro license expires, new recordings stay on local storage instead of being uploaded. Uploads resume for new recordings after you renew.
+
+**Fixed**
+
+- Motion recording keeps only footage with events, plus the moments just before and after. Motion outside your detection zones no longer triggers recording.
+- Swaying leaves or people walking into view no longer flood the event list with lighting changes. A change must last 30 seconds to count and still works in automations.
+- Upgrading from 0.9.x with MySQL or MariaDB no longer causes repeated restarts on some databases.
+- Home Assistant shows the correct time for the latest event when its time zone differs from the server's.
+- With AI descriptions turned off, event searches no longer send your search terms to the cloud AI provider.
+
+**Before you upgrade**
+
+- The GB28181 setup page and playback from GB28181 devices now require Pro. Live view and recording for GB28181 cameras you have already added are not affected.
+
 ### 1.0.1 (2026-12-24)
 
 ⚠️ **Upgrading from 0.9.x? Back up first.** Stop SkyView, copy the data directory (settings and database) and save important recordings separately. If you use MySQL or MariaDB, export that database too. To go back to 0.9.x, you must restore the pre-upgrade backup. If you run a version older than 0.9.49, update to 0.9.65 first.
