@@ -19,7 +19,7 @@ The old OpenVINO, CUDA and TRT XML URLs on main retire with those listings. [Pin
 
 ## Update a release
 
-1. Check the versioned Docker build, image aliases, license checks and WebUI against the features described in the README and each detailed English Overview. Confirm prerequisites for CPU, Intel, NVIDIA and the trainer. Check optional hardware, downloadable models, third-party accounts and cloud services separately.
+1. Check the versioned Docker build, image aliases, license checks and WebUI against the features described in the README and each English Overview. Keep the main Overview to about 300 words: lead with local AI and local recordings, list Free and Pro separately, and put hardware, network and training details in the README. Confirm prerequisites for CPU, Intel, NVIDIA and the trainer. Check optional hardware, downloadable models, third-party accounts and cloud services separately.
 2. Add full English notes to [CHANGELOG.md](CHANGELOG.md) at the top of the appropriate section. Use a level-three heading such as `### 1.0.1 (2026-12-24)`. Keep previous entries, upgrade warnings and hardware labels. Update **SkyView-Trainer** only when the trainer changes.
 3. Run the following commands from the repository root. Replace the example version with the server version being published.
 

@@ -10,55 +10,38 @@
   <Support>https://github.com/mrtian2016/yunkan-unraid-templates/issues</Support>
   <Project>https://yun-kan.com</Project>
   <ReadMe>https://github.com/mrtian2016/yunkan-unraid-templates/blob/main/README.md</ReadMe>
-  <Overview>SkyView (YunKan) is a self-hosted network video recorder (NVR) for IP cameras. Watch a live video wall, record to your Unraid shares and review an incident across multiple cameras on one timeline. Use the WebUI or watch live and recorded video on Android and iOS. The web interface is available in English, Simplified Chinese, Traditional Chinese, Japanese and French.
+  <Overview>Self-hosted NVR with local AI for your IP cameras. SkyView detects people, vehicles, pets and packages, and recognizes faces and license plates, all on your own Unraid server. Recordings stay on your shares unless you turn on cloud uploads.
 
-Choose one server when you install SkyView
+Free for two cameras, with no time limit
 
-Default (CPU) runs without a GPU. The CPU handles detection and local AI summaries.
+- Live view, continuous or motion-triggered recording
+- Synchronized multi-camera timeline playback and clip export
+- Motion alerts on your phone, with Android and iOS apps
 
-OpenVINO uses compatible Intel graphics for detection and VA-API video decoding. The template passes /dev/dri to the container. If the device is missing, check the Intel driver and the Intel GPU TOP plugin before starting SkyView. Local AI summaries run on the CPU.
+Pro adds
 
-NVIDIA supports CUDA and TensorRT for detection, NVDEC video decoding and GPU acceleration for local AI summaries on compatible cards. Detection uses one GPU at a time. Install the NVIDIA Driver plugin and verify the GPU with nvidia-smi on Unraid. This option includes the NVIDIA runtime settings.
+- Unlimited cameras
+- AI detection for people, vehicles, pets, packages, falls and crying babies
+- Face and license plate recognition, and line-crossing alerts
+- Scene descriptions and natural-language event search, using local models or your own cloud AI provider
+- Home Assistant (MQTT), Apple Home with HomeKit Secure Video, and automation rules
+- Uploads to Google Drive, OneDrive, Dropbox, S3 or WebDAV
 
-With the CPU or OpenVINO option you can offload supported detection tasks to a Hailo accelerator. Install the matching host driver and pass the device through to the container.
+Works with your cameras
 
-Already running SkyView, SkyView-OpenVINO, SkyView-CUDA or SkyView-TRT? Update your existing container in place. Keep its name, repository, mounts and GPU settings. The CUDA and TRT repositories deliver the same NVIDIA image. No reinstall or license transfer is needed for this listing change.
+Add any RTSP or ONVIF camera, including compatible models from Reolink, Hikvision, Dahua and Amcrest. Xiaomi Home cameras connect through a built-in gateway. Other proprietary cameras need a bridge such as go2rtc.
 
-Connecting cameras
+Pick the option for your hardware
 
-Add an RTSP stream, discover cameras with ONVIF or start with a camera brand preset. You can supply your own stream URL and use ONVIF for pan, tilt, zoom and presets on supported models. With a Pro license, SkyView can also import channels from GB/T 28181 cameras and recorders.
+- Default (CPU): no GPU needed
+- OpenVINO: Intel graphics
+- NVIDIA: CUDA and TensorRT, requires the NVIDIA Driver plugin
 
-The built-in Xiaomi Home (Mi Home) gateway lets you sign in, select your region and import supported cameras. Xiaomi requires internet access to verify each connection, including reconnections. A proprietary camera without a supported integration needs a compatible bridge, such as go2rtc, to supply an RTSP stream.
+Get started
 
-Live view, recording and playback
+Install, open the WebUI on port 23406, choose SQLite, create an admin account and add a camera. Everything runs in one container, with no separate database or MQTT broker required. Run only one SkyView server per host.
 
-The free edition supports up to two cameras, live viewing, local recording, basic motion detection, phone notifications for motion, timeline playback and clip export. Arrange cameras in a custom layout. The web player supports low-latency WebRTC and can fall back to other playback methods, including HLS.
-
-Record continuously or keep footage with motion. Assign cameras to different writable mounts, set storage limits and choose continuous recording segments from one minute to one hour. Scrub several cameras together, review a segment while it is still recording and export a selected time range. Rotate the main and secondary streams independently for sideways or inverted cameras. Exported clips follow the rotation setting. Direct downloads preserve the original orientation.
-
-Pro detection and event search
-
-A Pro license removes the two-camera limit and adds local AI detection. Identify people, vehicles, pets and packages, recognize faces and license plates, and receive alerts for falls, gestures or a baby crying. Audio detection requires a camera audio stream. Draw detection and exclusion zones or a directional tripwire to distinguish arrivals from departures.
-
-Filter events by camera and date, inspect snapshots and jump to the corresponding recording. Administrators can search by a face in a photo. Use the face library to name familiar people, review visits or look up a pet's activity. For an overview, Birdseye combines camera feeds into a single stream. Compatible cameras also support two-way audio and automatic PTZ tracking.
-
-Pro AI summaries and training
-
-Enable scene descriptions per camera. Download the optional models in Settings for local descriptions and natural-language event search. In cloud mode, SkyView sends event images to your configured AI provider for analysis. A daily recap can highlight activity such as visitors, deliveries and falls. To fine-tune object detection on labeled camera images using your own NVIDIA GPU, connect the optional SkyView-Trainer container.
-
-Pro storage and integrations
-
-Keep recordings on Unraid or configure uploads to 115, Quark, Google Drive, OneDrive, Dropbox, S3-compatible storage or WebDAV. Uploads start when a recording segment closes. Choose shorter segments for earlier uploads. The file manager lets you search recordings, switch between storage locations and download multiple clips.
-
-Use events to trigger notifications, webhooks or MQTT messages. Connect SkyView to an MQTT broker for automatic discovery in Home Assistant. Add H.264 cameras to Apple Home with HomeKit. HomeKit Secure Video records motion clips without audio and requires iCloud+ and an online HomePod or Apple TV configured as a home hub.
-
-Setup and access
-
-Run only one SkyView server per host. All three options share ports and default paths. Select a share for recordings, open the WebUI on port 23406, choose SQLite or an external MySQL or MariaDB database and create an administrator account. Host networking uses the application ports directly. In-app updates use the Docker socket, which grants control over Docker on this host.
-
-Set up two-step verification, manage signed-in devices or use passkeys on an HTTPS domain. Remote access options include automatic HTTPS certificate renewal and dynamic DNS for your domain. Pro administrators can give each user access to selected cameras.
-
-Upgrading from 0.9.x? Stop SkyView, back up the data directory and save important recordings separately. Export any external MySQL or MariaDB database too. Rolling back requires this backup. From versions older than 0.9.49, upgrade to 0.9.65 first.</Overview>
+Already using SkyView? Update your existing container and keep its settings. Back up the data directory before upgrading from 0.9.x, and see the README for older versions.</Overview>
   <Changes>
 1.0.2 (2026-12-25)
 
@@ -705,13 +688,13 @@ TRT
 - Detection / ignore zones can now apply per object type (e.g. an ignore zone that only ignores vehicles still captures passing people).
 </Changes>
   <Category>HomeAutomation: MediaApp:Video Security: AI:</Category>
-  <ExtraSearchTerms>YunKan 云瞰 NVR CCTV VMS RTSP ONVIF GB28181 WebRTC MQTT HomeKit MiHome surveillance Frigate CPU Hailo Intel OpenVINO NVIDIA CUDA TensorRT NVDEC SkyView-OpenVINO SkyView-CUDA SkyView-TRT</ExtraSearchTerms>
+  <ExtraSearchTerms>YunKan 云瞰 摄像头 监控 NVR CCTV VMS surveillance security camera doorbell RTSP ONVIF GB28181 WebRTC MQTT Home Assistant HomeKit HKSV ALPR LPR license plate face recognition person detection Reolink Hikvision Dahua Amcrest Uniview Tapo Wyze Eufy Xiaomi MiHome Frigate Shinobi ZoneMinder Scrypted Agent DVR Blue Iris MotionEye go2rtc CPU Intel OpenVINO NVIDIA CUDA TensorRT NVDEC Hailo SkyView-OpenVINO SkyView-CUDA SkyView-TRT</ExtraSearchTerms>
   <WebUI>http://[IP]:[PORT:23406]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/templates/yunkan-cpu.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/icon.png</Icon>
   <Screenshot>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/live-view.jpg</Screenshot>
   <Screenshot>https://raw.githubusercontent.com/mrtian2016/yunkan-unraid-templates/main/screenshots/event-center.jpg</Screenshot>
-  <Requires>Install one server only. For Intel, check /dev/dri. For NVIDIA, install NVIDIA Driver. SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
+  <Requires>Run one SkyView server per host. Intel: check that /dev/dri exists. NVIDIA: install the NVIDIA Driver plugin. In-app updates use the Docker socket, which gives SkyView control of Docker on this server.</Requires>
   <Config Name="Container name for updates" Target="SKYVIEW_SELF_CONTAINER_NAME" Default="SkyView" Mode="" Description="Keep this value identical to the container name above so SkyView can identify its own container during updates." Type="Variable" Display="advanced" Required="true" Mask="false"/>
   <Config Name="Data directory (DB / config / logs)" Target="/app/data" Default="/mnt/user/appdata/yunkan/data" Mode="rw" Description="SkyView stores its database, settings, credentials and logs here. A cache pool or SSD is recommended. Back up this directory before upgrading. Check the separate Recordings directory mapping for video storage." Type="Path" Display="always" Required="true" Mask="false"/>
   <Config Name="Recordings directory" Target="/app/data/recordings" Default="/mnt/user/appdata/yunkan/data/recordings" Mode="rw" Description="Default location for recordings, snapshots and exports. Choose a share with room for video. Before changing this host path on an existing installation, stop SkyView and copy the contents of the old directory to the new one. Otherwise the old files will still take up space but will be unavailable for playback and cleanup. To keep the old location accessible, leave this mapping in place and add another writable mount (e.g. /recordings2). Select it in Storage for new recordings." Type="Path" Display="always" Required="true" Mask="false"/>
@@ -728,7 +711,7 @@ TRT
     <Name>SkyView-OpenVINO</Name>
     <Repository>martin888/yunkan-openvino:latest</Repository>
     <Registry>https://hub.docker.com/r/martin888/yunkan-openvino</Registry>
-    <Requires>Check that your Intel GPU is available at /dev/dri before starting the container. If the device is missing, install the Intel GPU TOP plugin and reboot. SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
+    <Requires>Run one SkyView server per host. Check that /dev/dri exists. If it is missing, install the Intel GPU TOP plugin and reboot. In-app updates use the Docker socket, which gives SkyView control of Docker on this server.</Requires>
     <Config Name="Container name for updates" Target="SKYVIEW_SELF_CONTAINER_NAME" Default="SkyView-OpenVINO" Mode="" Description="Keep this value identical to the container name above so SkyView can identify its own container during updates." Type="Variable" Display="advanced" Required="true" Mask="false"/>
     <Config Name="Intel iGPU /dev/dri" Target="" Default="/dev/dri" Mode="" Description="Pass the Intel GPU through for OpenVINO and VA-API. If /dev/dri is unavailable, remove this device entry before starting or choose the Default (CPU) option." Type="Device" Display="always" Required="true" Mask="false"/>
     <Config Name="Data directory (DB / config / logs)" Target="/app/data" Default="/mnt/user/appdata/yunkan/data" Mode="rw" Description="SkyView stores its database, settings, credentials and logs here. A cache pool or SSD is recommended. Back up this directory before upgrading. Check the separate Recordings directory mapping for video storage." Type="Path" Display="always" Required="true" Mask="false"/>
@@ -748,7 +731,7 @@ TRT
     <Repository>martin888/yunkan-cuda:latest</Repository>
     <Registry>https://hub.docker.com/r/martin888/yunkan-cuda</Registry>
     <ExtraParams>--runtime=nvidia</ExtraParams>
-    <Requires>Install the NVIDIA Driver plugin and verify that nvidia-smi lists your GPU on Unraid. This choice includes both CUDA and TensorRT. SkyView uses the Docker socket for in-app updates. This grants control of Docker on your Unraid server, including other containers and access to host files. Host networking uses the application ports directly. Editing a port mapping does not change the listening port.</Requires>
+    <Requires>Run one SkyView server per host. Install the NVIDIA Driver plugin and check that nvidia-smi lists your GPU. In-app updates use the Docker socket, which gives SkyView control of Docker on this server.</Requires>
     <Config Name="Container name for updates" Target="SKYVIEW_SELF_CONTAINER_NAME" Default="SkyView-CUDA" Mode="" Description="Keep this value identical to the container name above so SkyView can identify its own container during updates." Type="Variable" Display="advanced" Required="true" Mask="false"/>
     <Config Name="NVIDIA_VISIBLE_DEVICES" Target="NVIDIA_VISIBLE_DEVICES" Default="all" Mode="" Description="By default the container can see all GPUs. AI detection uses one GPU at a time. To select a specific GPU, enter its UUID from nvidia-smi -L." Type="Variable" Display="advanced" Required="true" Mask="false"/>
     <Config Name="NVIDIA_DRIVER_CAPABILITIES" Target="NVIDIA_DRIVER_CAPABILITIES" Default="compute,video,utility" Mode="" Description="Enables CUDA and TensorRT inference, NVDEC hardware video decoding and nvidia-smi." Type="Variable" Display="advanced" Required="true" Mask="false"/>

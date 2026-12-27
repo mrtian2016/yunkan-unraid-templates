@@ -42,6 +42,10 @@ Recordings can stay on your Unraid shares. With Pro, you can also upload complet
 
 For local scene descriptions and natural-language search, download the optional models in Settings. You can enable descriptions per camera. If you select cloud AI, SkyView sends event images to your chosen provider for analysis.
 
+### Access and security
+
+Protect accounts with two-step verification, manage signed-in devices or use passkeys on an HTTPS domain. For remote access, SkyView can renew HTTPS certificates automatically and update dynamic DNS for your own domain.
+
 ### Smart home integrations
 
 - **Home Assistant** can discover cameras and event sensors through an MQTT broker. Use a detection or line crossing to trigger a notification, webhook or MQTT message.
