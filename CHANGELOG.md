@@ -6,36 +6,36 @@ These notes cover the server templates and the [optional trainer](#skyview-train
 
 ### 1.0.3 (2026-12-30)
 
-⚠️ **Upgrading from 0.9.x? Back up first.** Stop SkyView, copy the data directory (settings and database) and save important recordings separately. If you use MySQL or MariaDB, export that database too. To go back to 0.9.x, you must restore the pre-upgrade backup. If you run a version older than 0.9.49, update to 0.9.65 first.
+⚠️ **Back up before upgrading from 0.9.x.** Stop SkyView, back up the data directory (settings and database), and save important recordings separately. If MySQL or MariaDB is used, export the database as well. Returning to 0.9.x requires restoring the pre-upgrade backup. Versions earlier than 0.9.49 must be updated to 0.9.65 first.
 
 **New**
 
-- Pet recaps (Pro): the cats, dogs and birds seen during the day are gathered into one recap with short clips to watch. You can browse earlier days and set reminders. Recaps and the pet library now share a single Pets entry.
-- Easier pet profiles: archive a pet and restore it later, preview the result before merging, and identify pets directly from recap footage.
-- Fisheye correction: straighten the picture from fisheye cameras, choose from several view modes, and drag or zoom. It works in live view, playback, events and snapshots.
-- Detection for ceiling-mounted fisheye cameras (Pro): the picture can be corrected before people and objects are recognized, and zones are judged by where a person is standing. Fall detection is not available on these cameras.
-- PostgreSQL support: choose PostgreSQL during first-time setup, or move an existing SQLite database to it from Settings.
-- Find people by name: type a person's name in the search box of the event center.
+- Pet recaps (Pro): compiles the cats, dogs and birds detected during the day into a recap with selected short clips. Earlier recaps can be browsed and reminders can be set. Pet recaps and the pet library are combined under a single Pets entry.
+- Pet profile management: pets can be archived and restored, merge results can be previewed, and pets can be assigned directly from recap footage.
+- Fisheye correction: corrects distortion in fisheye camera images, with multiple view modes and support for panning and zooming. Available in live view, playback, events and snapshots.
+- Detection for ceiling-mounted fisheye cameras (Pro): images can be corrected before people and objects are detected, and zone evaluation is based on where a person is standing. Fall detection is not supported on these cameras.
+- PostgreSQL support: PostgreSQL can be selected during initial setup, and existing SQLite databases can be migrated to PostgreSQL in Settings.
+- Search by name: people can be searched by name in the event center.
 
 **Improved**
 
-- Reorganized camera editing: settings are grouped into Basics, Connection, Picture, Recording, Detection and PTZ, and you can test connection changes before saving.
-- Fewer connections to your cameras: a camera without a sub-stream address is now connected only once.
+- Camera editing improvements: settings are grouped into Basics, Connection, Picture, Recording, Detection and PTZ, and connection changes can be tested before saving.
+- Fewer camera connections: only one connection is established to cameras without a sub-stream address.
 
 **Fixed**
 
-- Silent recordings on some cameras: new recordings now have sound on cameras whose audio starts later than the picture and on cameras that use MP2 audio.
-- Connection dropped while adding a camera: some cameras closed the connection and could not be added; SkyView now retries automatically.
-- Black screen when playing back footage that was just recorded: the picture now plays normally when a camera's audio stops partway or starts late.
-- Recording failed after quickly turning a camera off and on: recording now continues normally.
-- Online updates wrongly reported as failed on larger databases: a long database update no longer times out and rolls back.
-- Blank picture after double-clicking a live view: the selected camera is now shown.
-- Portrait snapshots cut off in event details on the desktop interface: they are now shown in full, with detection boxes in the right place.
+- No audio in recordings from some cameras: fixed missing audio on cameras whose audio arrives later than the video and on cameras that use MP2 audio. Applies to new recordings.
+- Connection interrupted while adding a camera: fixed an issue where some cameras closed the connection and could not be added. Interrupted connections are now retried automatically.
+- Black screen when playing back the latest recordings: fixed an issue where video could not be played when the camera audio was interrupted or delayed.
+- Recording failure when a camera is re-enabled immediately after being disabled: fixed an issue where recording did not resume.
+- Online updates incorrectly reported as failed with large databases: fixed an issue where a lengthy database update timed out and the system reverted to the previous version.
+- No video after double-clicking a live view: fixed an issue where the selected camera was not displayed in the enlarged view.
+- Incomplete portrait snapshots in event details on the desktop interface: fixed incomplete snapshots and incorrectly positioned detection boxes.
 
 **Before you upgrade**
 
-- The first start after upgrading updates the database and takes longer if you have many events. Do not restart or cut the power while it runs.
-- If you use MySQL or MariaDB, export your database before upgrading.
+- The database is updated during the first start after the upgrade, which takes longer with a large number of events. Do not restart or power off the device during this process.
+- If MySQL or MariaDB is used, export the database before upgrading.
 
 ### 1.0.2 (2026-12-25)
 
