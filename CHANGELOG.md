@@ -4,6 +4,37 @@ These notes cover the server templates and the [optional trainer](#skyview-train
 
 ## SkyView server
 
+### 1.0.4 (2026-12-31)
+
+⚠️ **Back up before upgrading from 0.9.x.** Stop SkyView, back up the data directory (settings and database), and save important recordings separately. If MySQL or MariaDB is used, export the database as well. Returning to 0.9.x requires restoring the pre-upgrade backup. Versions earlier than 0.9.49 must be updated to 0.9.65 first.
+
+**New**
+
+- Recording length before and after events: the footage kept before and after an event in motion recording can be set separately under Storage and Recording, from 0 to 300 seconds. The defaults are 35 seconds before and 30 seconds after an event.
+- Playback protocol selection: the playback protocol for live video can be selected manually in live view, bird's-eye view and playback.
+- Assigning unrecognized pets (Pro): the pet shown in unrecognized footage can be confirmed directly on the Pets page.
+
+**Improved**
+
+- Consecutive motion recordings are merged: consecutive footage from the same activity is saved as one file, and events that follow each other closely are kept in the same recording. Each file covers about 5 minutes; longer activity continues in the next file without a gap.
+- Motion recording triggers: movement in place, such as leaves or curtains, no longer keeps recording active.
+- Recording length for camera-side alarms: footage is kept for the actual duration of alarms reported by Hikvision, Dahua, TP-Link VIGI and ONVIF cameras.
+- Motion recording notice: the dashboard displays a notice when footage is continuously kept because of a detection problem.
+- Log entries for manual deletion: the system log records the account, cameras, time range and number of items when recordings are deleted or files are cleaned up manually.
+
+**Fixed**
+
+- Motion recording kept footage without events: fixed an issue where cameras without local detection continuously kept footage when no events occurred.
+- Missing motion recordings: fixed an issue where some footage was not kept when the event cooldown was long or an event lasted a long time.
+- Cleanup exceeding the confirmed items: fixed an issue where cleaning up missing records and unregistered recordings could affect more items than those confirmed.
+- Inaccurate test notification result: fixed an issue where success was reported although no phone received the notification.
+- Long wait when disabling a camera: fixed an issue where disabling a camera while it was connecting might not complete.
+- Display issues when exporting recordings on the desktop interface: fixed the transparent export panel and covered timeline controls.
+
+**Before you upgrade**
+
+- When upgrading from 1.0.2 or earlier, the database is updated during the first start, which takes longer with a large number of events. Do not restart or power off the device during this process.
+
 ### 1.0.3 (2026-12-30)
 
 ⚠️ **Back up before upgrading from 0.9.x.** Stop SkyView, back up the data directory (settings and database), and save important recordings separately. If MySQL or MariaDB is used, export the database as well. Returning to 0.9.x requires restoring the pre-upgrade backup. Versions earlier than 0.9.49 must be updated to 0.9.65 first.
